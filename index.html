@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plate Roulette</title>
-<meta name="claude:search" content="Plate Roulette is a meal idea randomizer: pick breakfast, lunch, dinner or snacks and press Shuffle to get a high-protein, high-fiber meal built by mixing a base recipe with a flavor pack, a protein and a serving style, with a full recipe and shopping list. Parts can be kept while the rest reshuffles, and there are optional comfort-food crowd pleasers (risotto, mac and cheese, pork loin, steak and potatoes, sandwiches), and people can add their own meals to the rotation, as written or with optional flavor packs, protein swaps and variants. Looks like a deep teal kitchen card with coral buttons, a spinning-plate logo, a light/dark switch, with an illustrated plate.">
+<meta name="claude:search" content="Plate Roulette is a meal idea randomizer: pick breakfast, lunch, dinner or snacks and press Shuffle to get a high-protein, high-fiber meal with a full recipe and shopping list. Keep the parts you like and reshuffle the rest, include comfort-food picks, or add your own meals. Save meals to a This week list, a simple weekly meal planner, to reopen their recipes and copy one shopping list. Deep teal kitchen card with coral buttons, a spinning-plate logo, an illustrated plate and a light/dark switch.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <script>try{const t=localStorage.getItem("mealShuffle.theme.v1");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -13,6 +13,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -27,6 +28,7 @@ button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18p
 .tr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #theme{background:rgba(255,255,255,.16);color:#fff;font-size:14px;min-height:40px;padding:0 14px 0 10px;display:inline-flex;align-items:center;gap:6px}
 #theme svg{width:20px;height:20px}
+.wlink{background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;text-decoration:none}
 .top .st{font-size:14px;opacity:.9}
 .hg{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
 #plate{width:100%;max-width:420px;display:block;margin:0 auto}
@@ -58,6 +60,7 @@ button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18p
 #shuf:active{transform:translateY(2px);box-shadow:0 2px 0 #d9573a}
 .ghost{background:rgba(255,255,255,.16);color:#fff;border:2px solid #fff;min-height:56px;padding:0 24px;font-size:17px}
 .ghost:disabled{opacity:.45;cursor:default}
+.ghost.on{background:#fff;color:#0f5f5c}
 .prev{margin:8px 0 0;font-size:14px;opacity:.9;min-height:1.4em}
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:rgba(0,0,0,.18);border-radius:999px;padding:4px;margin-bottom:14px}
 .seg button{background:transparent;color:#fff;min-height:40px;padding:0 16px}
@@ -109,7 +112,12 @@ details.var summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 .mi p{margin:2px 0 0;font-size:14px;color:var(--mut)}
 .mi .fa button{min-height:40px;font-size:14px;padding:0 14px}
 .empty{border:2px dashed var(--line);border-radius:16px;padding:24px;color:var(--mut)}
-#store{font-size:13px;color:var(--mut)}
+#store,#wstore{font-size:13px;color:var(--mut)}
+#wstore{margin:14px 0 0}
+.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.week .mi{flex-direction:column;flex-wrap:nowrap;align-items:flex-start}
+.week .empty{grid-column:1/-1}
+#wacts{margin-top:16px}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
 .lc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
 .lc h3{font-size:21px}
@@ -129,7 +137,7 @@ footer{font-size:13px;color:var(--mut)}
 <body>
 <header class="hero band">
  <div class="wrap">
-  <div class="top"><h1><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 20 Q32 6 54 20" stroke="#ff7a59" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="30" y="36" width="4" height="26" rx="2" fill="#062b29"/><ellipse cx="32" cy="37" rx="25" ry="8" fill="rgba(0,0,0,.18)"/><ellipse cx="32" cy="33" rx="25" ry="8" fill="#fff" stroke="#ff7a59" stroke-width="2.5"/><ellipse cx="32" cy="32.5" rx="16" ry="4.5" fill="#ffd6c7"/><ellipse cx="27" cy="32" rx="4" ry="1.5" fill="#7cb85a"/><ellipse cx="37" cy="33" rx="4.5" ry="1.6" fill="#d9a066"/></svg>Plate Roulette</h1><div class="tr"><span class="st">High protein · high fiber · quick · cheap</span><button id="theme" type="button" aria-label="Switch to dark mode"></button></div></div>
+  <div class="top"><h1><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 20 Q32 6 54 20" stroke="#ff7a59" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="30" y="36" width="4" height="26" rx="2" fill="#062b29"/><ellipse cx="32" cy="37" rx="25" ry="8" fill="rgba(0,0,0,.18)"/><ellipse cx="32" cy="33" rx="25" ry="8" fill="#fff" stroke="#ff7a59" stroke-width="2.5"/><ellipse cx="32" cy="32.5" rx="16" ry="4.5" fill="#ffd6c7"/><ellipse cx="27" cy="32" rx="4" ry="1.5" fill="#7cb85a"/><ellipse cx="37" cy="33" rx="4.5" ry="1.6" fill="#d9a066"/></svg>Plate Roulette</h1><div class="tr"><span class="st">High protein · high fiber · quick · cheap</span><a class="wlink" href="#week" id="wlink">This week</a><button id="theme" type="button" aria-label="Switch to dark mode"></button></div></div>
   <div class="hg">
    <svg id="plate" viewBox="0 0 320 320" role="img" aria-label="Illustrated plate of the current meal">
     <ellipse cx="172" cy="176" rx="148" ry="146" fill="rgba(0,0,0,.22)"/>
@@ -149,6 +157,7 @@ footer{font-size:13px;color:var(--mut)}
     <div class="acts">
      <button id="shuf" type="button">Shuffle</button>
      <button id="back" class="ghost" type="button" disabled>← Back</button>
+     <button id="wk" class="ghost" type="button">Add to this week</button>
     </div>
     <p class="prev" id="prev"></p>
     <details class="filt" id="filt">
@@ -184,7 +193,17 @@ footer{font-size:13px;color:var(--mut)}
   </div>
  </section>
 
- <section class="band alt sec" id="my-meals">
+ <section class="band alt sec" id="week">
+  <div class="wrap">
+   <h2>This week</h2>
+   <p class="lead">The meals you’ve picked for the week. Open one to get its recipe and ingredients back.</p>
+   <div class="week" id="wlist"></div>
+   <div class="fa" id="wacts" hidden><button class="pri" type="button" id="wcopy">Copy shopping list for the week</button><button class="sub" type="button" id="wclear">Clear week</button></div>
+   <p id="wstore">Saved in this browser.</p>
+  </div>
+ </section>
+
+ <section class="band sec" id="my-meals">
   <div class="wrap">
    <h2>My meals</h2>
    <p class="lead">Add your meals exactly as you make them. When one comes up in the shuffle you get it as written, unless you give it variations: flavor packs, protein swaps or your own variants. The shuffle then picks between the original and those. Only have a name? Type something like “spaghetti carbonara” and press Add: Claude writes the recipe and suggests variations, and you can edit any of it later.</p>
@@ -219,7 +238,7 @@ footer{font-size:13px;color:var(--mut)}
   </div>
  </section>
 
- <section class="band sec" id="library">
+ <section class="band alt sec" id="library">
   <div class="wrap">
    <h2>Base recipes</h2>
    <p class="lead">Each base mixes with the flavors, proteins and serving styles that suit it. Open one to shuffle only that base.</p>
@@ -930,7 +949,7 @@ function show(c,spin){
  const tips=[...(R.tips||[])];if(!mineMeal)tips.push('Want it to feel new tomorrow? Press Keep on the base and shuffle only the flavor.');
  $('tips').innerHTML=tips.map(t=>'<p>'+esc(t)+'</p>').join('');
  draw(R.colors,spin,R.sep);
- updPrev();
+ updPrev();updWk();
  LS('mealShuffle.hist.v1',hist);
 }
 
@@ -996,11 +1015,11 @@ $('libF').innerHTML=[...SAV,...OAT].map(k=>{const f=F[k];
 
 /* ---------- my meals + storage ---------- */
 const LK='mealShuffle.mine.v1';
-let db=null,path=null,editing=null,lastDel=null;
+let db=null,path=null,editing=null,undoFn=null;
 const readLocal=()=>{const v=LS(LK);return Array.isArray(v)?v:[]};
 mine=readLocal();
 function renderMine(){
- renderParts();
+ renderParts();renderWeek();
  const el=$('mine');
  if(!mine.length){el.innerHTML='<div class="empty">No meals of your own yet. Add one with the form and it joins the shuffle right away.</div>';return}
  el.innerHTML=mine.map(m=>'<div class="mi"><div><h3>'+esc(m.name)+'</h3><p>'+esc(cap(m.meal||'dinner'))+(m.time?' · '+esc(m.time)+' min':'')+(m.protein?' · '+esc(m.protein)+' g protein':'')+(()=>{const n=[],a=optF(m).length,b=optP(m).length,v=optV(m).length;if(a)n.push(a+' flavor pack'+(a>1?'s':''));if(b)n.push(b+' protein swap'+(b>1?'s':''));if(v)n.push(v+' variant'+(v>1?'s':''));return (n.length?' · '+n.join(', '):' · as written')})()+'</p></div><div class="fa"><button type="button" class="sub" data-show="'+esc(m.id)+'">Show</button><button type="button" class="sub" data-edit="'+esc(m.id)+'">Edit</button><button type="button" class="sub" data-del="'+esc(m.id)+'">Delete</button></div></div>').join('');
@@ -1010,7 +1029,7 @@ async function persist(m,del){
  else LS(LK,mine);
 }
 function saveMeal(m){const i=mine.findIndex(x=>x.id===m.id);if(i>=0)mine[i]=m;else mine.push(m);renderMine();persist(m)}
-function delMeal(id){const m=mine.find(x=>x.id===id);if(!m)return;mine=mine.filter(x=>x.id!==id);renderMine();persist(m,true);lastDel=m;toast('Deleted “'+m.name+'”',true);if(cur.t==='m'&&cur.id===id){keep.base=false;show(hist.pop()||{t:'b',b:'bowl',f:'texmex',p:'chicken',x:'tacos'})}}
+function delMeal(id){const m=mine.find(x=>x.id===id);if(!m)return;mine=mine.filter(x=>x.id!==id);renderMine();persist(m,true);toast('Deleted “'+m.name+'”',()=>saveMeal(m));if(cur.t==='m'&&cur.id===id){keep.base=false;show(hist.pop()||{t:'b',b:'bowl',f:'texmex',p:'chicken',x:'tacos'})}}
 const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
 const num=v=>{const n=parseInt(v,10);return Number.isFinite(n)&&n>=0?n:null};
 let sampler=null,busy=false,nutHit=[];
@@ -1094,9 +1113,93 @@ $('mine').addEventListener('click',e=>{
   $('f-save').textContent='Save changes';$('f-cancel').hidden=false;$('f-name').focus()}
 });
 
+/* ---------- this week ---------- */
+/* Each entry is {id, c, vt, created}: c is the combination show() takes, vt the text of an own-meal variant,
+   kept because variants are stored by position and can be reordered. */
+const WK='mealShuffle.week.v1';
+const readWeek=()=>{const v=LS(WK);return Array.isArray(v)?v.filter(w=>w&&w.id&&w.c):[]};
+let week=readWeek(),wcol=null,wserver=new Map(),wq=Promise.resolve();
+const wpend=new Map(); // changes not confirmed by the account yet: id -> entry, or null when removed
+const ckey=c=>JSON.stringify(c.t==='m'?['m',c.id,c.f||null,c.p||null,c.v??null]:['b',c.b,c.f,c.p,c.x]);
+const byAge=(a,b)=>(a.created||0)-(b.created||0);
+function wcombo(w){
+ if(w.c.t!=='m')return w.c;
+ const m=mine.find(x=>x.id===w.c.id),i=m&&w.vt?optV(m).indexOf(w.vt):-1;
+ return{...w.c,v:i<0?null:i};
+}
+const weekShown=()=>week.map(w=>({w,c:wcombo(w)})).filter(o=>valid(o.c));
+const inWeek=c=>weekShown().filter(o=>ckey(o.c)===ckey(c)).map(o=>o.w);
+function updWk(){
+ const on=inWeek(cur).length>0,n=weekShown().length,b=$('wk');
+ b.classList.toggle('on',on);b.textContent=on?'✓ In this week':'Add to this week';
+ b.setAttribute('aria-label',on?'In this week. Press to remove':'Add to this week');
+ $('wlink').textContent='This week'+(n?' ('+n+')':'');
+}
+function renderWeek(){
+ const l=weekShown();
+ $('wlist').innerHTML=l.length?l.map(({w,c})=>{const r=recipe(c);
+  return '<div class="mi"><div><h3>'+esc(r.title)+'</h3><p>'+esc([cap(mealOf(c)),r.t?r.t+' min':'',r.pro?r.pro+' g protein':'',r.serv?'serves '+r.serv:''].filter(Boolean).join(' · '))+'</p></div><div class="fa"><button type="button" class="pri" data-wshow="'+esc(w.id)+'">Show recipe</button><button type="button" class="sub" data-wdel="'+esc(w.id)+'">Remove</button></div></div>'}).join('')
+  :'<div class="empty">Nothing picked yet. When a meal looks good, press “Add to this week” and it’s saved here.</div>';
+ $('wacts').hidden=!l.length;updWk();
+}
+function weekFromServer(){
+ const m=new Map(wserver);
+ for(const [id,w] of wpend)w?m.set(id,w):m.delete(id);
+ week=[...m.values()].sort(byAge);renderWeek();
+}
+function wsave(id,w){
+ if(!wcol){LS(WK,week);return}
+ wpend.set(id,w);
+ wq=wq.then(()=>w?wcol.doc(id).set(w):wcol.doc(id).delete()).then(()=>{if(wpend.get(id)===w){wpend.delete(id);w?wserver.set(id,w):wserver.delete(id)}},()=>{
+  if(wpend.get(id)===w)wpend.delete(id);
+  weekFromServer();toast('Couldn’t save this week’s meals to your account. Try again.')});
+}
+function weekAdd(ws){week=[...week,...ws].sort(byAge);ws.forEach(w=>wsave(w.id,w));renderWeek()}
+function weekRemove(ws){const ids=new Set(ws.map(w=>w.id));week=week.filter(w=>!ids.has(w.id));ws.forEach(w=>wsave(w.id,null));renderWeek()}
+$('wk').addEventListener('click',()=>{
+ const had=inWeek(cur);
+ if(had.length){weekRemove(had);toast('Removed from this week',()=>weekAdd(had));return}
+ const m=cur.t==='m'?mine.find(x=>x.id===cur.id):null;
+ weekAdd([{id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),c:{...cur},vt:m&&cur.v!=null?optV(m)[cur.v]:null,created:Date.now()}]);
+ toast('Added to this week');
+});
+$('wlist').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const w=week.find(x=>x.id===(b.dataset.wshow||b.dataset.wdel));if(!w)return;
+ if(b.dataset.wdel){weekRemove([w]);toast('Removed from this week',()=>weekAdd([w]));return}
+ const c=wcombo(w);if(!valid(c))return;
+ bootCur=null;keep.base=keep.f=keep.p=keep.x=false;
+ if(ckey(c)!==ckey(cur)){hist.push(cur);if(hist.length>30)hist.shift()}
+ show(c,true);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+$('wclear').addEventListener('click',()=>{const all=week;if(!all.length)return;weekRemove(all);toast('Cleared this week',()=>weekAdd(all))});
+$('wcopy').addEventListener('click',async()=>{
+ const txt='Shopping list for this week\n\n'+weekShown().map(({c})=>{const r=recipe(c);return r.title+(r.serv?' (serves '+r.serv+')':'')+'\n'+(r.ing||[]).map(i=>'- '+i).join('\n')}).join('\n\n');
+ try{await navigator.clipboard.writeText(txt);$('wcopy').textContent='Copied'}catch(e){$('wcopy').textContent='Copy blocked by the browser'}
+ setTimeout(()=>{$('wcopy').textContent='Copy shopping list for the week'},1800);
+});
+function weekSync(d,p){
+ const col=d.collection(p+'/lists/week');
+ col.onSnapshot(snap=>{
+  // Wait for the account's own answer: a cached one can be older than what another device saved.
+  if(!wcol&&snap.metadata&&snap.metadata.fromCache)return;
+  wserver=new Map();
+  for(const doc of snap.docs){const v=doc.data();if(v&&v.id&&v.c)wserver.set(v.id,v)}
+  if(!wcol){
+   wcol=col;
+   const local=readWeek().filter(w=>!wserver.has(w.id));
+   for(const w of local)wsave(w.id,w);
+   // Keep the browser copy until the account has every entry.
+   wq.then(()=>{if(local.every(w=>wserver.has(w.id)))try{localStorage.removeItem(WK)}catch(e){}});
+  }
+  weekFromServer();
+  $('wstore').textContent='Saved to your Claude account, so your week shows up on any device.';
+ },()=>{wcol=null;$('wstore').textContent='Couldn’t reach your account, so your week is saved in this browser only.'});
+}
+
 let tt=null;
-function toast(msg,undo){$('tmsg').textContent=msg;$('tundo').hidden=!undo;$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('toast').style.display='none';lastDel=null},5000)}
-$('tundo').addEventListener('click',()=>{if(lastDel){saveMeal(lastDel);lastDel=null}$('toast').style.display='none'});
+function toast(msg,undo){undoFn=undo||null;$('tmsg').textContent=msg;$('tundo').hidden=!undo;$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('toast').style.display='none';undoFn=null},5000)}
+$('tundo').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('toast').style.display='none';if(f)f()});
 
 (async()=>{
  try{
@@ -1105,6 +1208,7 @@ $('tundo').addEventListener('click',()=>{if(lastDel){saveMeal(lastDel);lastDel=n
   if(!d||!u)return;
   const id=await u.id();if(!id)return;
   path='data/users/'+id;
+  weekSync(d,path);
   let migrated=false;
   d.collection(path).onSnapshot(snap=>{
    db=d;

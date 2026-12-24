@@ -21,7 +21,7 @@ If the artifact tools aren't available, say that the app was not updated.
 
 ## Keep working
 
-- **Saved data:** meals are stored under `data/users/<id>` in the artifact's database, and in `localStorage` under `mealShuffle.*` keys. Renaming these, or changing the shape of a saved meal, can lose people's meals.
+- **Saved data:** a person's own meals are stored under `data/users/<id>` in the artifact's database, their This week list under `data/users/<id>/lists/week`, and in `localStorage` under `mealShuffle.*` keys. Renaming these, or changing the shape of a saved meal, can lose people's meals. This week entries point to recipes by their short keys (such as `bowl`, `texmex`, `tacos`), so renaming or removing a key drops those meals from people's weeks.
 - **Capabilities:** the artifact uses `db`, `user` and `sample`. Keep them declared when publishing.
 - **Standalone use:** the page must also work opened directly in a browser, where `window.claude` doesn't exist.
 - **Ingredients:** built-in recipes contain no tree nuts or coconut. Keep it that way, along with the matching rule in the recipe prompt and the `NUT` check.
